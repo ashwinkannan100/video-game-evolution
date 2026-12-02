@@ -92,11 +92,15 @@ function trend(rows) {
     .call(axis => axis.select(".domain").remove());
   svg.append("g").selectAll("line").data(y.ticks(5)).join("line")
     .attr("x1", 48).attr("x2", width - 10).attr("y1", y).attr("y2", y).attr("stroke", "#303b50");
-  const bars = svg.append("g").selectAll("rect").data(values.filter(d => d.total > 0)).join("rect")
-    .attr("x", d => x(d.year)).attr("y", d => y(d.total))
-    .attr("width", x.bandwidth()).attr("height", d => height - 30 - y(d.total))
-    .attr("fill", d => d === peak ? colors.mint : "#7776ad").attr("rx", 2);
-  interactive(bars, d => `${d.year} · ${units.format(d.total)}M units`, d => {
+  const center = d => x(d.year) + x.bandwidth() / 2;
+  svg.append("path").datum(values).attr("fill", "none").attr("stroke", colors.purple)
+    .attr("stroke-width", 2).attr("d", d3.line()
+      .defined(d => d.year >= +from.value && d.year <= +through.value && d.total > 0)
+      .x(center).y(d => y(d.total)));
+  const points = svg.append("g").selectAll("circle").data(values.filter(d => d.total > 0)).join("circle")
+    .attr("cx", center).attr("cy", d => y(d.total))
+    .attr("r", d => d === peak ? 5 : 3).attr("fill", d => d === peak ? colors.mint : colors.purple);
+  interactive(points, d => `${d.year} · ${units.format(d.total)}M units`, d => {
     updateRange(d.year, d.year);
     from.focus({ preventScroll: true });
   });
@@ -108,16 +112,19 @@ function trend(rows) {
 }
 
 function rankings(id, values, color, activate, describe = d => `${d[0]} · ${units.format(d[1])}M units`) {
-  const entries = values.filter(d => d[1] > 0).slice(0, 8);
+  const entries = values.filter(d => id === "game-profile" || d[1] > 0).slice(0, 8);
   if (!entries.length) return empty(id);
   const { svg, width } = canvas(id, entries.length * 45 + 4, id + " ranked by recorded units sold");
-  const x = d3.scaleLinear([0, entries[0][1]], [0, width]);
+  const x = d3.scaleLinear([0, d3.max(entries, d => d[1]) || 1], [0, width]);
   const rows = svg.selectAll("g").data(entries).join("g")
     .attr("transform", (_, i) => `translate(0,${i * 45})`);
   rows.append("rect").attr("width", width).attr("height", 41).attr("fill", "transparent");
   rows.append("rect").attr("y", 24).attr("height", 8).attr("width", width).attr("fill", "#303b50").attr("rx", 4);
-  rows.append("rect").attr("y", 24).attr("height", 8)
-    .attr("width", d => Math.max(1, x(d[1]))).attr("fill", color).attr("rx", 4);
+  const bars = rows.append("rect").attr("y", 24).attr("height", 8)
+    .attr("width", d => x(d[1])).attr("fill", color).attr("rx", 4);
+  if (id === "race" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    bars.attr("width", 0).transition().duration(380).attr("width", d => x(d[1]));
+  }
   rows.append("text").attr("y", 16).attr("fill", colors.text).text(d => d[0])
     .each(function (d) {
       let label = d[0];
@@ -248,14 +255,128 @@ async function init() {
     get("presets").querySelector("[aria-pressed=true]").focus({ preventScroll: true });
   });
   reset();
+  const redrawStory = setupStory(platforms);
   let previous = 0;
   new ResizeObserver(([entry]) => {
     const width = entry.contentRect.width;
     if (width !== previous) {
       previous = width;
       render();
+      redrawStory();
     }
   }).observe(get("timeline"));
+}
+
+function setupStory(platforms) {
+  const slider = get("race-year");
+  const play = get("race-play");
+  let timer;
+  const byYear = d3.group(records, row => row.Year);
+  const raceMax = new Map([...byYear].map(([year, releases]) => [year,
+    d3.rollups(releases, group => d3.sum(group, d => sales(d, "Global")), d => d.Platform)
+      .sort((a, b) => d3.descending(a[1], b[1]) || d3.ascending(a[0], b[0]))
+  ]));
+  const drawRace = () => {
+    const year = +slider.value;
+    const rows = raceMax.get(year) || [];
+    get("race-year-value").textContent = year;
+    get("race-detail").textContent = rows.length
+      ? `${rows[0][0]} leads among ${year} releases with ${units.format(rows[0][1])}M recorded units worldwide.`
+      : `No records have a ${year} release year.`;
+    rankings("race", rows, colors.mint);
+  };
+  const stop = () => {
+    clearInterval(timer);
+    timer = undefined;
+    play.textContent = "Play";
+  };
+  slider.addEventListener("input", () => { stop(); drawRace(); });
+  play.addEventListener("click", () => {
+    if (timer) return stop();
+    if (+slider.value >= years.at(-1)) slider.value = years[0];
+    play.textContent = "Pause";
+    drawRace();
+    timer = setInterval(() => {
+      if (+slider.value >= years.at(-1)) return stop();
+      slider.value = +slider.value + 1;
+      drawRace();
+    }, 650);
+  });
+  get("race-apply").addEventListener("click", () => {
+    stop();
+    platform.value = genre.value = "";
+    market.value = "Global";
+    updateRange(+slider.value, +slider.value);
+    get("genres-story").scrollIntoView();
+  });
+
+  const query = get("game-query");
+  const matches = get("game-match");
+  const marketKeys = [["Global", "Worldwide"], ...regions];
+  const sortedSales = new Map(marketKeys.map(([key]) => [
+    key, records.map(row => sales(row, key)).sort(d3.ascending)
+  ]));
+  const ordered = records.slice().sort((a, b) => d3.descending(a.Global_Sales, b.Global_Sales));
+  let lookupRows = [];
+  const drawGame = () => {
+    const row = lookupRows[+matches.value];
+    if (!row) return empty("game-profile", "Try a different game title.");
+    get("game-detail").textContent = `${row.Name} · ${row.Platform} · ${row.Year} · ${row.Genre}. Ranks compare all dated title–platform records. Ties share a rank.`;
+    const results = marketKeys.map(([key, label]) => {
+      const value = sales(row, key);
+      const rank = records.length - d3.bisectRight(sortedSales.get(key), value) + 1;
+      return [`${label} (#${whole.format(rank)})`, value];
+    });
+    rankings("game-profile", results, colors.purple);
+  };
+  const search = () => {
+    const term = query.value.trim().toLowerCase();
+    const found = term ? ordered.filter(row => row.Name.toLowerCase().includes(term)) : ordered;
+    lookupRows = found.slice(0, term ? 100 : 12);
+    matches.replaceChildren(...lookupRows.map((row, index) => new Option(
+      `${row.Name} · ${row.Platform} · ${row.Year}`, index)));
+    if (!lookupRows.length) get("game-detail").textContent = "No matching titles.";
+    drawGame();
+    if (term && found.length > 100) get("game-detail").append(" Showing the 100 best-selling matches worldwide. Refine your search to narrow the list.");
+  };
+  query.addEventListener("input", search);
+  matches.addEventListener("change", drawGame);
+
+  const era = get("lab-era");
+  const system = get("lab-platform");
+  const category = get("lab-genre");
+  const target = get("lab-market");
+  for (const name of platforms) system.add(new Option(name, name));
+  for (const name of genres) category.add(new Option(name, name));
+  system.value = "Wii";
+  category.value = "Sports";
+  const drawLab = () => {
+    const [start, end] = era.value.split(",").map(Number);
+    const comparable = records.filter(row => row.Year >= start && row.Year <= end &&
+      row.Platform === system.value && row.Genre === category.value);
+    if (!comparable.length) {
+      get("lab-detail").textContent = "The dataset has no releases with this combination.";
+      return empty("lab-chart", "Try a different era, platform, or genre.");
+    }
+    const values = comparable.map(row => sales(row, target.value)).sort(d3.ascending);
+    const low = d3.quantileSorted(values, .25);
+    const median = d3.quantileSorted(values, .5);
+    const high = d3.quantileSorted(values, .75);
+    const standout = d3.greatest(comparable, row => sales(row, target.value));
+    get("lab-detail").textContent = `${whole.format(values.length)} comparable releases · Median ${units.format(median)}M · Middle 50% ${units.format(low)}–${units.format(high)}M · Highest: ${standout.Name} (${units.format(sales(standout, target.value))}M).`;
+    const { svg, width } = canvas("lab-chart", 78, "Middle 50 percent of sales and median, in millions");
+    const x = d3.scaleLinear([0, high ? high * 1.18 : 1], [16, width - 16]).nice();
+    svg.append("line").attr("x1", x(low)).attr("x2", x(high)).attr("y1", 20).attr("y2", 20)
+      .attr("stroke", colors.purple).attr("stroke-width", 14).attr("stroke-linecap", "round");
+    svg.append("circle").attr("cx", x(median)).attr("cy", 20).attr("r", 7).attr("fill", colors.mint);
+    svg.append("g").attr("class", "axis").attr("transform", "translate(0,43)")
+      .call(d3.axisBottom(x).ticks(width < 360 ? 3 : 6).tickFormat(value => units.format(value) + "M"));
+  };
+  for (const control of [era, system, category, target]) control.addEventListener("change", drawLab);
+  drawRace();
+  search();
+  drawLab();
+  return () => { drawRace(); drawGame(); drawLab(); };
 }
 
 init().catch(error => {

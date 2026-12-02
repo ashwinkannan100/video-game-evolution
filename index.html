@@ -11,19 +11,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap mast-inner"><a class="brand" href="#main"><span aria-hidden="true">▦</span> GAME SALES ATLAS</a><nav aria-label="Sections"><a href="#timeline">Timeline</a><a href="#regions">Regions</a><a href="#rankings">Rankings</a></nav></div></header>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="#main"><span aria-hidden="true">▦</span> GAME SALES ATLAS</a><nav aria-label="Sections"><a href="#timeline">Timeline</a><a href="#regions">Regions</a><a href="#rankings">Find a game</a><a href="#publisher-lab">Publisher lab</a></nav></div></header>
 <main id="main">
 <header class="hero wrap">
   <p class="eyebrow">VIDEO GAME SALES / 1980–2020</p>
-  <h1>The Evolution of<br>Video Games<span>.</span></h1>
-  <p class="subtitle">How Gaming Changed Over Time</p>
-  <p class="deck">Video game releases from 2008 account for the most recorded sales in this dataset. Explore which platforms and genres drove the peak, and see how the best sellers differ across regions.</p>
+  <h1>What makes a video<br>game successful<span>?</span></h1>
+  <p class="subtitle">The Evolution of Video Games</p>
+  <p class="deck">New consoles and genres gave players more ways to play, and recorded sales climbed. But the same game can have very different fortunes in two markets. Follow the numbers from the industry’s busiest release years to individual games, then see how your own publishing choices stack up.</p>
   <dl class="stats"><div><dt>Release records</dt><dd id="total-records">16,598</dd></div><div><dt>Platforms</dt><dd id="total-platforms">31</dd></div><div><dt>Peak release year</dt><dd id="peak-year">2008</dd></div></dl>
 </header>
 
 <section class="wrap first" id="timeline" aria-labelledby="timeline-title">
-  <p class="eyebrow">THE TIMELINE</p><h2 id="timeline-title">When did sales peak?</h2>
-  <p class="intro">The late 2000s dominate the dataset. Choose an era or adjust the filters to see which platforms, genres, and games drove sales in that period.</p>
+  <p class="eyebrow">AND · THE EVOLUTION OF GAMING</p><h2 id="timeline-title">When did sales peak?</h2>
+  <p class="intro">Games released in 2008 sold a recorded 678.9 million copies worldwide, the most of any release year in the dataset. Select a year or era to see what sold. Then ask whether the same consoles led every year.</p>
   <div class="control-panel">
     <fieldset><legend>Release era</legend><div class="presets" id="presets">
       <button type="button" data-years="1980,2020" aria-pressed="true">All years</button>
@@ -46,32 +46,57 @@
     <h3 id="trend-title">Sales by release year</h3>
     <p id="trend-note" class="note">Recorded units in millions</p>
     <div class="plot" id="trend"></div>
-    <p class="caption">Sales are grouped by a game’s release year. Select a year in the chart to focus the entire page on it.</p>
+    <p class="caption">Sales are grouped by a game’s release year. Select a point in the chart to focus the entire page on it.</p>
   </article>
 </section>
 
-<section class="wrap story" aria-labelledby="leaders-title">
-  <p class="eyebrow">PLATFORMS &amp; GENRES</p><h2 id="leaders-title">What were people playing?</h2>
-  <p class="intro">Compare the platform and genre rankings across eras. Try <button class="inline" type="button" id="peak-era">2006–10 worldwide</button> to see which systems led during the five years around the peak.</p>
+<section class="wrap story" id="consoles" aria-labelledby="leaders-title">
+  <p class="eyebrow">AND · THE CONSOLE WARS</p><h2 id="leaders-title">Did one console always win?</h2>
+  <p class="intro">PlayStation led in 1998, PlayStation 2 in 2002, and Wii in 2008. Move through release years to see the lead change hands. The race compares worldwide sales across all genres.</p>
+  <article class="panel"><h3>Console race</h3>
+    <div class="race-controls"><label for="race-year">Release year <output id="race-year-value" for="race-year">2008</output></label><input id="race-year" type="range" min="1980" max="2020" value="2008"><button type="button" id="race-play">Play</button><button type="button" id="race-apply">Explore this year</button></div>
+    <p id="race-detail" class="note"></p><div class="plot" id="race"></div>
+  </article>
+</section>
+
+<section class="wrap story" id="genres-story" aria-labelledby="genres-title">
+  <p class="eyebrow">AND · WHAT PLAYERS ENJOYED</p><h2 id="genres-title">What gave players a reason to buy?</h2>
+  <p class="intro">A leading console can sell a very different mix of games from its rivals. Start with <button class="inline" type="button" id="peak-era">2006–10 worldwide</button>, then select a platform to see which genres account for its sales. The next chapter asks what happens when we change markets.</p>
   <div class="grid">
-    <article class="panel"><h3>Top platforms</h3><p class="note">Select a bar to explore that platform.</p><div class="plot" id="platforms"></div></article>
-    <article class="panel"><h3>Top genres</h3><p class="note">Select a bar to explore that genre.</p><div class="plot" id="genres"></div></article>
+    <article class="panel"><h3>Top platforms</h3><p class="note">Select a platform to update the genre ranking.</p><div class="plot" id="platforms"></div></article>
+    <article class="panel"><h3>Top genres</h3><p class="note">Select a genre to focus the rankings.</p><div class="plot" id="genres"></div></article>
   </div>
 </section>
 
 <section class="wrap story" id="regions" aria-labelledby="regions-title">
-  <p class="eyebrow">REGIONAL PREFERENCES</p><h2 id="regions-title">Different markets, different favorites</h2>
-  <p class="intro">Each column shows what share of a region’s recorded sales went to each genre. Look across the Role-Playing row to compare its share in Japan with North America and Europe.</p>
+  <p class="eyebrow">BUT · REGIONAL PREFERENCES</p><h2 id="regions-title">Different markets, different favorites</h2>
+  <p class="intro">Role-playing games account for 27.3% of recorded Japanese sales across all dated releases, compared with 7.5% in North America and 7.8% in Europe. Select a cell to see which games and publishers led in that market and genre.</p>
   <article class="panel"><h3>Genre share by region</h3><p class="note">Share of each region’s sales for the selected years and platform, across all genres. The selected genre is outlined.</p><div class="plot" id="heat"></div><p id="region-detail" class="caption" aria-live="polite"></p></article>
 </section>
 
 <section class="wrap story" id="rankings" aria-labelledby="rankings-title">
-  <p class="eyebrow">BEST SELLERS</p><h2 id="rankings-title">Who topped the charts?</h2>
-  <p class="intro">Switch sales markets to compare the biggest publishers and releases. A single breakout release can account for a large share of a platform’s sales.</p>
+  <p class="eyebrow">THEREFORE · WHAT MAKES A HIT?</p><h2 id="rankings-title">How does your favorite game compare?</h2>
+  <p class="intro">Wii Sports leads the North American sales ranking, while Pokémon Red and Blue leads in Japan. Look up a favorite to see how its releases rank across markets, or use the rankings to compare your current selection.</p>
+  <article class="panel lookup"><h3>Find a game</h3><p class="note">Search across all dated releases. Choose a title and platform to compare sales and ranks.</p>
+    <div class="controls"><label>Search title <input type="search" id="game-query" placeholder="Try Wii Sports"></label><label>Matching releases <select id="game-match"></select></label></div>
+    <p id="game-detail" class="caption" role="status"></p><div class="plot" id="game-profile"></div>
+  </article>
   <div class="grid">
     <article class="panel"><h3>Top publishers</h3><p class="note">Known publishers ranked by recorded units sold.</p><div class="plot" id="publishers"></div></article>
     <article class="panel"><h3>Top game releases</h3><p class="note">Each entry is a title on a specific platform.</p><div class="plot" id="games"></div></article>
   </div>
+</section>
+
+<section class="wrap story" id="publisher-lab" aria-labelledby="lab-title">
+  <p class="eyebrow">THEREFORE · YOUR TURN</p><h2 id="lab-title">Build your own video game</h2>
+  <p class="intro">You’re the publisher. Pick a release era, platform, genre, and target market. Compare the historical sales of games with that combination, then change one decision and see what happens.</p>
+  <article class="panel"><div class="controls">
+    <label>Release era <select id="lab-era"><option value="1980,1994">1980–94</option><option value="1995,2005">1995–2005</option><option value="2006,2010" selected>2006–10</option><option value="2011,2020">2011–20</option></select></label>
+    <label>Platform <select id="lab-platform"></select></label><label>Genre <select id="lab-genre"></select></label>
+    <label>Target market <select id="lab-market"><option value="Global">Worldwide</option><option value="NA">North America</option><option value="EU">Europe</option><option value="JP">Japan</option><option value="Other">Other regions</option></select></label>
+  </div><p class="caption" id="lab-detail" role="status"></p><div class="plot" id="lab-chart"></div>
+  <p class="caption">The middle 50% shows the range from the 25th to the 75th percentile. Figures describe comparable releases in the dataset. Recorded zeros are included.</p></article>
+  <p class="story-takeaway">A hit depends on which era, platform, genre, and market you consider. Europe and Japan can tell different stories about the same game, and even comparable releases can sell very different numbers of copies.</p>
 </section>
 
 <section class="wrap story methods" aria-labelledby="methods-title">
