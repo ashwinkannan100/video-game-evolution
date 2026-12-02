@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore four decades of video game sales through interactive D3 charts.">
+<title>The Evolution of Video Games</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./d3.min.js"></script>
+<script defer src="./charts.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="#main"><span aria-hidden="true">▦</span> GAME SALES ATLAS</a><nav aria-label="Sections"><a href="#timeline">Timeline</a><a href="#regions">Regions</a><a href="#rankings">Rankings</a></nav></div></header>
+<main id="main">
+<header class="hero wrap">
+  <p class="eyebrow">VIDEO GAME SALES / 1980–2020</p>
+  <h1>The Evolution of<br>Video Games<span>.</span></h1>
+  <p class="subtitle">How Gaming Changed Over Time</p>
+  <p class="deck">Video game releases from 2008 account for the most recorded sales in this dataset. Explore which platforms and genres drove the peak, and see how the best sellers differ across regions.</p>
+  <dl class="stats"><div><dt>Release records</dt><dd id="total-records">16,598</dd></div><div><dt>Platforms</dt><dd id="total-platforms">31</dd></div><div><dt>Peak release year</dt><dd id="peak-year">2008</dd></div></dl>
+</header>
+
+<section class="wrap first" id="timeline" aria-labelledby="timeline-title">
+  <p class="eyebrow">THE TIMELINE</p><h2 id="timeline-title">When did sales peak?</h2>
+  <p class="intro">The late 2000s dominate the dataset. Choose an era or adjust the filters to see which platforms, genres, and games drove sales in that period.</p>
+  <div class="control-panel">
+    <fieldset><legend>Release era</legend><div class="presets" id="presets">
+      <button type="button" data-years="1980,2020" aria-pressed="true">All years</button>
+      <button type="button" data-years="1980,1994" aria-pressed="false">1980–94</button>
+      <button type="button" data-years="1995,2005" aria-pressed="false">1995–2005</button>
+      <button type="button" data-years="2006,2010" aria-pressed="false">2006–10</button>
+      <button type="button" data-years="2011,2020" aria-pressed="false">2011–20</button>
+    </div></fieldset>
+    <div class="controls">
+      <label>From <select id="from"></select></label>
+      <label>Through <select id="through"></select></label>
+      <label>Platform <select id="platform"><option value="">All platforms</option></select></label>
+      <label>Genre <select id="genre"><option value="">All genres</option></select></label>
+      <label>Sales market <select id="market"><option value="Global">Worldwide</option><option value="NA">North America</option><option value="EU">Europe</option><option value="JP">Japan</option><option value="Other">Other regions</option></select></label>
+      <button type="button" id="reset">Reset filters</button>
+    </div>
+    <p id="selection" role="status">Loading the dataset…</p>
+  </div>
+  <article class="panel" aria-labelledby="trend-title">
+    <h3 id="trend-title">Sales by release year</h3>
+    <p id="trend-note" class="note">Recorded units in millions</p>
+    <div class="plot" id="trend"></div>
+    <p class="caption">Sales are grouped by a game’s release year. Select a year in the chart to focus the entire page on it.</p>
+  </article>
+</section>
+
+<section class="wrap story" aria-labelledby="leaders-title">
+  <p class="eyebrow">PLATFORMS &amp; GENRES</p><h2 id="leaders-title">What were people playing?</h2>
+  <p class="intro">Compare the platform and genre rankings across eras. Try <button class="inline" type="button" id="peak-era">2006–10 worldwide</button> to see which systems led during the five years around the peak.</p>
+  <div class="grid">
+    <article class="panel"><h3>Top platforms</h3><p class="note">Select a bar to explore that platform.</p><div class="plot" id="platforms"></div></article>
+    <article class="panel"><h3>Top genres</h3><p class="note">Select a bar to explore that genre.</p><div class="plot" id="genres"></div></article>
+  </div>
+</section>
+
+<section class="wrap story" id="regions" aria-labelledby="regions-title">
+  <p class="eyebrow">REGIONAL PREFERENCES</p><h2 id="regions-title">Different markets, different favorites</h2>
+  <p class="intro">Each column shows what share of a region’s recorded sales went to each genre. Look across the Role-Playing row to compare its share in Japan with North America and Europe.</p>
+  <article class="panel"><h3>Genre share by region</h3><p class="note">Share of each region’s sales for the selected years and platform, across all genres. The selected genre is outlined.</p><div class="plot" id="heat"></div><p id="region-detail" class="caption" aria-live="polite"></p></article>
+</section>
+
+<section class="wrap story" id="rankings" aria-labelledby="rankings-title">
+  <p class="eyebrow">BEST SELLERS</p><h2 id="rankings-title">Who topped the charts?</h2>
+  <p class="intro">Switch sales markets to compare the biggest publishers and releases. A single breakout release can account for a large share of a platform’s sales.</p>
+  <div class="grid">
+    <article class="panel"><h3>Top publishers</h3><p class="note">Known publishers ranked by recorded units sold.</p><div class="plot" id="publishers"></div></article>
+    <article class="panel"><h3>Top game releases</h3><p class="note">Each entry is a title on a specific platform.</p><div class="plot" id="games"></div></article>
+  </div>
+</section>
+
+<section class="wrap story methods" aria-labelledby="methods-title">
+  <h2 id="methods-title">About the data</h2>
+  <p>The VGChartz dataset contains 16,598 title–platform records with reported sales in millions of units. The charts use the 16,327 records with a release year and omit unknown publishers from the publisher ranking. Worldwide totals use the supplied Global Sales column, which can differ slightly from the sum of rounded regional values.</p>
+  <p>The last release years are sparsely represented. Only four records are dated after 2016. Sales reflect the dataset’s coverage and each release’s recorded sales, so the chart cannot establish how total industry sales changed or when purchases occurred.</p>
+  <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset on Kaggle</a> · <a href="./vgsales.csv" download>Download the CSV</a></p>
+</section>
+</main>
+<footer><div class="wrap">The Evolution of Video Games <span>DSC 106 Final Project</span></div></footer>
+<div id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>
